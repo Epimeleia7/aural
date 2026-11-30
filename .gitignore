@@ -1,0 +1,25 @@
+build*/
+out/
+docs/
+.vs/
+.idea/
+.DS_Store
+*.exe
+*.o
+*.obj
+*.a
+*.lib
+*.audw
+
+# Python / tooling
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+.mypy_cache/
+.cache/
+compile_commands.json
+
+# Editors
+.vscode/
+*.swp

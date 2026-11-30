@@ -1,0 +1,43 @@
+name: lint
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pre-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Install C++ toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build g++
+
+      - name: Configure compile_commands.json
+        run: >
+          cmake -S . -B build -G Ninja
+          -DCMAKE_BUILD_TYPE=Debug
+          -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+          -DAURAL_BUILD_TESTS=ON
+          -DAURAL_STRICT_WARNINGS=ON
+          -DAURAL_WARNINGS_AS_ERRORS=ON
+
+      - name: Install pre-commit
+        run: python -m pip install pre-commit
+
+      - name: Run hooks
+        run: pre-commit run --all-files --show-diff-on-failure
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure

@@ -1,0 +1,3 @@
+[codespell]
+skip = .git,build*,out,*.png,*.jpg,*.jpeg,*.wav,*.bin,*.audw,*.exe,*.pdf
+quiet-level = 2

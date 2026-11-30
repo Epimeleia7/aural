@@ -1,0 +1,64 @@
+default_stages: [pre-commit]
+fail_fast: false
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+        args: [--maxkb=1024]
+      - id: check-case-conflict
+      - id: check-merge-conflict
+      - id: check-symlinks
+      - id: check-yaml
+      - id: detect-private-key
+      - id: end-of-file-fixer
+      - id: forbid-submodules
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+        exclude: ^src/models/whisper/mel_filters\.hpp$
+
+  - repo: local
+    hooks:
+      - id: clang-format
+        name: clang-format
+        entry: python tools/lint.py format --fix
+        language: python
+        types_or: [c, c++]
+        exclude: ^src/models/whisper/mel_filters\.hpp$
+
+      - id: cppcheck
+        name: cppcheck
+        entry: python tools/lint.py cppcheck --all
+        language: python
+        types_or: [c, c++]
+
+      - id: clang-tidy
+        name: clang-tidy
+        entry: python tools/lint.py tidy
+        language: python
+        types_or: [c, c++]
+        files: \.(c|cc|cpp|cxx)$
+
+      - id: ruff-check
+        name: ruff check
+        entry: ruff check --fix --force-exclude
+        language: python
+        additional_dependencies: [ruff==0.17.6]
+        types_or: [python, pyi]
+
+      - id: ruff-format
+        name: ruff format
+        entry: ruff format --force-exclude
+        language: python
+        additional_dependencies: [ruff==0.17.6]
+        types_or: [python, pyi]
+
+      - id: codespell
+        name: codespell
+        entry: codespell
+        language: python
+        additional_dependencies: [codespell==2.4.3]
+        types_or: [text]
