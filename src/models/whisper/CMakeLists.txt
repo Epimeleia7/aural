@@ -2,7 +2,6 @@ add_library(aural_whisper STATIC
     whisper.cpp
     mel.cpp
     tokenizer.cpp
-    json.cpp
     convert.cpp
     cli.cpp
 )

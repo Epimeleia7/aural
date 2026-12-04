@@ -85,6 +85,8 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
 | Model family | CLI prefix | Supported variants | Weight formats |
 | --- | --- | --- | --- |
 | OpenAI Whisper | `aural whisper` | tiny, base, small, medium, large-v1, large-v2 | F32 `model.safetensors`, Q8 `.audw`, F32 with runtime `--q8` |
+| Silero VAD v5 | `aural vad` | 16 kHz, 512-sample windows | F32 `model.safetensors`, F32 `.audw` |
+| MMS-TTS (VITS) | `aural tts` | English `facebook/mms-tts-eng` | F32 `model.safetensors`, F32 `.audw` |
 
 Each new model family gets its own subsection below with its supported
 checkpoints and measured performance.
@@ -139,6 +141,72 @@ Thread count can be overridden with `AURAL_THREADS`:
 AURAL_THREADS=8 ./build/bin/aural whisper bench --model DIR --audio jfk.wav
 ```
 
+### Silero VAD
+
+Silero VAD v5 is a 310 K-parameter stateful voice activity detector. It is a
+small STFT -> 4 conv layers -> LSTM -> linear pipeline with a persistent
+128-wide LSTM state and a 64-sample context between 512-sample windows. The
+runtime has no ONNX dependency; the checkpoint is converted once, offline.
+
+```bash
+python tools/export_silero_vad.py silero_vad.onnx --out out/silero-vad
+./build/bin/aural vad info --model out/silero-vad
+./build/bin/aural vad run  --model out/silero-vad --audio jfk.wav
+```
+
+`run` prints `start_sec end_sec` per speech region. `--json` adds sample
+coordinates, `--verbose` prints timings, and `probs` dumps the per-window
+probabilities. The post-processing is a direct port of Silero's
+`get_speech_timestamps` (threshold 0.5, minimum speech 250 ms, minimum silence
+100 ms, 30 ms padding), with the same `--max-speech-s` split logic.
+
+| Checkpoint | Parameters | Window | State | Status |
+| --- | ---: | ---: | ---: | --- |
+| `silero_vad.onnx` v5, 16 kHz branch | 310 K | 512 | 128 | Supported |
+
+Performance on the same test machine and `jfk.wav` (11.0 s): 344 windows in
+about 67 ms (~165x realtime, single thread); a 10 s clip takes about 60 ms
+(313 windows). Probabilities match ONNX Runtime within 2e-6; the five detected
+segments are identical.
+
+### MMS-TTS (VITS)
+
+Meta `facebook/mms-tts-eng` is an English VITS text-to-speech model with a
+character-level tokenizer, so it needs no G2P or phonemizer. Inference runs the
+text encoder, stochastic duration predictor, inverse prior flow, and HiFiGAN
+decoder entirely in C++. Training-only posterior-encoder and duration post-net
+weights are removed during export.
+
+```bash
+python tools/export_mms_tts.py /path/to/mms-tts-eng --out out/mms-tts-eng-infer
+./build/bin/aural tts info --model out/mms-tts-eng-infer
+./build/bin/aural tts say --model out/mms-tts-eng-infer \
+  --text "hello this is aural" --out out/hello.wav
+```
+
+| Checkpoint | Parameters | Sample rate | Vocab | Status |
+| --- | ---: | ---: | ---: | --- |
+| `facebook/mms-tts-eng` | 28.4 M | 16 kHz | 38 (character) | Supported |
+
+- `hello this is aural` produces 109 frames / 27904 samples (1.744 s).
+- Output matches the PyTorch reference within `5.9e-5` (float waveform); token
+  ids and intermediate tensors match as well.
+- Default synthesis is deterministic (`noise_scale=0`); `--speed`,
+  `--noise-scale`, `--noise-scale-duration`, and `--seed` are available.
+
+Performance on the same test machine for 1.74 s of audio:
+
+| Threads | Total | Realtime factor |
+| ---: | ---: | ---: |
+| 16 (default) | 2.31 s | 0.75x |
+| 8 | 1.74 s | 1.00x |
+| 4 | **1.30 s** | **1.34x** |
+
+The HiFiGAN decoder dominates (~1.2 s of the 4-thread run), and 4 threads are
+faster than 16 on this hybrid CPU because the decoder is memory-bandwidth
+bound. For TTS, prefer `AURAL_THREADS=4`. `--verbose` prints per-stage decoder
+timings. Local design and verification notes are in `docs/tts.md`.
+
 ## CLI Reference
 
 ```text
@@ -148,9 +216,23 @@ aural whisper transcribe --model DIR --audio FILE [--language en|auto]
 aural whisper bench      --model DIR --audio FILE [--iterations N]
 aural whisper info       --model DIR
 aural whisper convert    --model DIR [--out FILE] [--q8]
+aural vad run            --model DIR --audio FILE [--threshold T]
+                         [--min-speech-ms N] [--min-silence-ms N]
+                         [--speech-pad-ms N] [--max-speech-s S] [--json]
+aural vad probs          --model DIR --audio FILE
+aural vad bench          --model DIR --audio FILE [--iterations N]
+aural vad info           --model DIR
+aural vad convert        --model DIR [--out FILE]
+aural tts say            --model DIR --text TEXT --out FILE [--speed F]
+                         [--noise-scale F] [--noise-scale-duration F]
+                         [--seed N] [--text-file FILE] [--f32] [--verbose]
+aural tts tokens         --model DIR --text TEXT
+aural tts bench          --model DIR --text TEXT [--iterations N]
+aural tts info           --model DIR
+aural tts convert        --model DIR [--out FILE]
 ```
 
-Model directory layout:
+Whisper model directory layout:
 
 ```text
 model-dir/
@@ -162,11 +244,31 @@ model-dir/
   model.audw               # optional; preferred over safetensors when present
 ```
 
+VAD model directory layout:
+
+```text
+model-dir/
+  config.json              # written by the exporter; informational
+  model.safetensors        # F32, written by tools/export_silero_vad.py
+  model.audw               # optional F32; preferred when present
+```
+
+TTS model directory layout:
+
+```text
+model-dir/
+  config.json              # VITS hyperparameters
+  vocab.json               # character-level vocabulary
+  tokenizer_config.json    # checked by the runtime
+  model.safetensors        # F32 inference weights
+  model.audw               # optional F32; preferred when present
+```
+
 Environment variables:
 
 | Variable | Description |
 | --- | --- |
-| `AURAL_THREADS` | Worker thread count; default `min(hardware threads, 16)` |
+| `AURAL_THREADS` | Worker thread count; default `min(hardware threads, 16)`. TTS is usually fastest with 4 on hybrid CPUs. |
 | `AURAL_WHISPER_PROFILE` | Print per-stage timings for mel, conv, layers, and tokens |
 
 ## Directory Layout
@@ -176,16 +278,25 @@ aural/
 ├── CMakeLists.txt
 ├── README.md
 ├── include/aural/
-│   ├── common/                 # Tensor, quantization, weights, I/O, thread pool
-│   └── models/whisper/         # Whisper public headers
+│   ├── common/                 # Tensor, quantization, weights, I/O, JSON, thread pool
+│   ├── models/whisper/         # Whisper public headers
+│   ├── models/vad/             # Silero VAD public headers
+│   └── models/tts/             # MMS-TTS public headers
 ├── src/
 │   ├── main.cpp                # Command dispatcher
 │   ├── common/                 # Shared implementations and SIMD kernels
-│   └── models/whisper/         # Whisper implementation
+│   ├── models/whisper/         # Whisper implementation
+│   ├── models/vad/             # Silero VAD implementation
+│   └── models/tts/             # MMS-TTS implementation
 ├── tests/
 │   ├── common_tests.cpp
-│   └── whisper_tests.cpp
+│   ├── whisper_tests.cpp
+│   ├── vad_tests.cpp
+│   └── tts_tests.cpp
 ├── tools/
+│   ├── export_mms_tts.py
+│   ├── export_silero_vad.py
+│   ├── safetensors_io.py
 │   └── lint.py
 └── .github/workflows/lint.yml
 ```

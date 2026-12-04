@@ -1,6 +1,7 @@
 #include "aural/common/wav.hpp"
 
 #include "aural/common/base.hpp"
+#include "aural/common/resample.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -239,6 +240,29 @@ AudioClip read_wav(const std::filesystem::path& path) {
         }
     }
     return clip;
+}
+
+std::vector<float> read_wav_mono(const std::filesystem::path& path,
+                                 int sample_rate) {
+    require(sample_rate > 0, "target sample rate must be positive");
+    const AudioClip clip = read_wav(path);
+    require(!clip.samples.empty(), "audio file is empty: " + path.string());
+    require(clip.channels > 0, "audio has no channels: " + path.string());
+
+    std::vector<float> mono(static_cast<size_t>(clip.frames()), 0.0f);
+    for (int64_t frame = 0; frame < clip.frames(); ++frame) {
+        float sum = 0.0f;
+        for (int channel = 0; channel < clip.channels; ++channel) {
+            sum += clip.samples[static_cast<size_t>(frame * clip.channels +
+                                                    channel)];
+        }
+        mono[static_cast<size_t>(frame)] =
+            sum / static_cast<float>(clip.channels);
+    }
+    if (clip.sample_rate != sample_rate) {
+        mono = resample_sinc(mono, clip.sample_rate, sample_rate, 1);
+    }
+    return mono;
 }
 
 void write_wav_pcm16(const std::filesystem::path& path,

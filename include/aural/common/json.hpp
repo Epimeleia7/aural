@@ -5,7 +5,7 @@
 #include <utility>
 #include <vector>
 
-namespace aural::whisper {
+namespace aural {
 
 // Small, dependency-free JSON reader for Whisper's config/tokenizer files.
 class Json {
@@ -36,4 +36,4 @@ public:
 
 std::string read_text_file(const std::string& path);
 
-}  // namespace aural::whisper
+}  // namespace aural

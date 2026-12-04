@@ -1,4 +1,4 @@
-#include "aural/models/whisper/json.hpp"
+#include "aural/common/json.hpp"
 #include "aural/models/whisper/mel.hpp"
 #include "aural/models/whisper/tokenizer.hpp"
 #include "aural/models/whisper/whisper.hpp"

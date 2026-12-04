@@ -1,7 +1,7 @@
 #include "aural/models/whisper/tokenizer.hpp"
 
 #include "aural/common/base.hpp"
-#include "aural/models/whisper/json.hpp"
+#include "aural/common/json.hpp"
 
 #include <algorithm>
 #include <cstdint>

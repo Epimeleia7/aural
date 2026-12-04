@@ -294,6 +294,16 @@ void test_wav() {
     for (size_t i = 0; i < samples.size(); ++i) {
         CHECK_NEAR(pcm.samples[i], samples[i], 4e-5);
     }
+    const std::vector<float> downmix = read_wav_mono(pcm_path, 16000);
+    CHECK(downmix.size() == static_cast<size_t>(kFrames));
+    for (int i = 0; i < kFrames; ++i) {
+        const float expected =
+            0.5f *
+            (samples[static_cast<size_t>(i) * static_cast<size_t>(kChannels)] +
+             samples[static_cast<size_t>(i) * static_cast<size_t>(kChannels) +
+                     1U]);
+        CHECK_NEAR(downmix[static_cast<size_t>(i)], expected, 4e-5);
+    }
     std::vector<float> mono(static_cast<size_t>(kFrames));
     for (int i = 0; i < kFrames; ++i) {
         mono[static_cast<size_t>(i)] =
@@ -307,6 +317,8 @@ void test_wav() {
         CHECK_NEAR(f32.samples[static_cast<size_t>(i)],
                    mono[static_cast<size_t>(i)], 1e-7);
     }
+    const std::vector<float> resampled = read_wav_mono(float_path, 16000);
+    CHECK(resampled.size() >= 144 && resampled.size() <= 146);
     std::filesystem::remove(pcm_path);
     std::filesystem::remove(float_path);
 }

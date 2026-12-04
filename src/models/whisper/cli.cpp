@@ -4,10 +4,7 @@
 #include "aural/models/whisper/convert.hpp"
 #include "aural/models/whisper/mel.hpp"
 
-#include <algorithm>
-#include <chrono>
 #include <cstdio>
-#include <cstdlib>
 #include <filesystem>
 #include <iostream>
 #include <map>
@@ -87,27 +84,6 @@ int parse_int(const std::string& text, const std::string& name) {
     }
 }
 
-std::vector<float> load_audio_16k_mono(const std::filesystem::path& path) {
-    const AudioClip clip = read_wav(path);
-    require(!clip.samples.empty(), "audio file is empty: " + path.string());
-    require(clip.channels > 0, "audio has no channels: " + path.string());
-
-    std::vector<float> mono(static_cast<size_t>(clip.frames()), 0.0f);
-    for (int64_t frame = 0; frame < clip.frames(); ++frame) {
-        float sum = 0.0f;
-        for (int channel = 0; channel < clip.channels; ++channel) {
-            sum += clip.samples[static_cast<size_t>(frame * clip.channels +
-                                                    channel)];
-        }
-        mono[static_cast<size_t>(frame)] =
-            sum / static_cast<float>(clip.channels);
-    }
-    if (clip.sample_rate != kSampleRate) {
-        mono = resample_sinc(mono, clip.sample_rate, kSampleRate, 1);
-    }
-    return mono;
-}
-
 void print_usage() {
     std::cout
         << "aural whisper - Whisper speech recognition\n\n"
@@ -164,7 +140,7 @@ int command_transcribe(const Arguments& args) {
     }
     options.verbose = args.flag("--verbose");
 
-    const std::vector<float> audio = load_audio_16k_mono(audio_path);
+    const std::vector<float> audio = read_wav_mono(audio_path, kSampleRate);
     const TranscribeResult result = model.transcribe(audio, options);
     std::cout << result.text << "\n";
     if (model_options.verbose) {
@@ -192,7 +168,7 @@ int command_bench(const Arguments& args) {
         }
     }
 
-    const std::vector<float> audio = load_audio_16k_mono(audio_path);
+    const std::vector<float> audio = read_wav_mono(audio_path, kSampleRate);
     double total = 0.0;
     for (int i = 0; i < iterations; ++i) {
         const TranscribeResult result = model.transcribe(audio, options);

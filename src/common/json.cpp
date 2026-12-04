@@ -1,4 +1,4 @@
-#include "aural/models/whisper/json.hpp"
+#include "aural/common/json.hpp"
 
 #include "aural/common/base.hpp"
 
@@ -6,7 +6,7 @@
 #include <fstream>
 #include <sstream>
 
-namespace aural::whisper {
+namespace aural {
 
 namespace {
 
@@ -297,4 +297,4 @@ Json Json::parse_file(const std::string& path) {
     return parse(read_text_file(path));
 }
 
-}  // namespace aural::whisper
+}  // namespace aural

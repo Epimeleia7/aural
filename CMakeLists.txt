@@ -70,11 +70,14 @@ add_subdirectory(src/common)
 
 # Model directories are added here explicitly as they arrive.
 add_subdirectory(src/models/whisper)
+add_subdirectory(src/models/vad)
+add_subdirectory(src/models/tts)
 #
 # The dispatcher only knows model prefixes. It is not a model abstraction.
 
 add_executable(aural src/main.cpp)
-target_link_libraries(aural PRIVATE aural::common aural::whisper)
+target_link_libraries(aural PRIVATE aural::common aural::whisper aural::vad
+                                         aural::tts)
 aural_enable_warnings(aural)
 set_target_properties(aural PROPERTIES OUTPUT_NAME "aural")
 

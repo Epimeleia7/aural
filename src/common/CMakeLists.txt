@@ -13,6 +13,7 @@ add_library(aural_common STATIC
     threads.cpp
     weights.cpp
     safetensors.cpp
+    json.cpp
     wav.cpp
     resample.cpp
 )

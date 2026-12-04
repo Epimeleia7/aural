@@ -22,6 +22,11 @@ struct AudioClip {
 // to interleaved float32. Only RIFF/WAVE (little-endian) is accepted.
 AudioClip read_wav(const std::filesystem::path& path);
 
+// Reads a WAV file, averages all channels to mono, and resamples to the target
+// sample rate when necessary.
+std::vector<float> read_wav_mono(const std::filesystem::path& path,
+                                 int sample_rate);
+
 void write_wav_pcm16(const std::filesystem::path& path,
                      const std::vector<float>& interleaved, int sample_rate,
                      int channels);
