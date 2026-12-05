@@ -111,7 +111,8 @@ std::vector<DWORD_PTR> performance_affinities(int count) {
     return result;
 }
 #else
-std::vector<unsigned long> performance_affinities(int) {
+std::vector<unsigned long> performance_affinities(int count) {
+    (void)count;
     return {};
 }
 #endif

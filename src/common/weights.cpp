@@ -133,21 +133,21 @@ MappedFile::open(const std::filesystem::path& path) {
     const int fd = ::open(narrow.c_str(), O_RDONLY);
     if (fd < 0) {
         throw std::runtime_error("cannot open weight file: " + narrow + ": " +
-                                 std::strerror(errno));
+                                 std::system_category().message(errno));
     }
     struct stat st{};
     if (fstat(fd, &st) != 0 || st.st_size <= 0) {
         const int saved = errno;
         ::close(fd);
         throw std::runtime_error("cannot stat weight file: " + narrow + ": " +
-                                 std::strerror(saved));
+                                 std::system_category().message(saved));
     }
     void* address = mmap(nullptr, static_cast<size_t>(st.st_size), PROT_READ,
                          MAP_PRIVATE, fd, 0);
     ::close(fd);
     if (address == MAP_FAILED) {
         throw std::runtime_error("cannot mmap weight file: " + narrow + ": " +
-                                 std::strerror(errno));
+                                 std::system_category().message(errno));
     }
     impl->map_address = address;
     impl->address = static_cast<const uint8_t*>(address);
