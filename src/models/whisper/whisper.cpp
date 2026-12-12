@@ -877,7 +877,7 @@ struct Model::Impl {
         require(decoder_pos.size(0) == config.n_text_ctx &&
                     decoder_pos.size(1) == config.n_text_state,
                 "decoder position embedding shape mismatch");
-        require(encoder_pos.size(0) == config.n_auraltx &&
+        require(encoder_pos.size(0) == config.n_audio_ctx &&
                     encoder_pos.size(1) == config.n_audio_state,
                 "encoder position embedding shape mismatch");
 
@@ -922,7 +922,7 @@ struct Model::Impl {
                 std::chrono::duration<double, std::milli>(prof2 - prof1)
                     .count());
         }
-        require(x.size(0) == config.n_auraltx &&
+        require(x.size(0) == config.n_audio_ctx &&
                     x.size(1) == config.n_audio_state,
                 "encoder conv output shape mismatch");
         add_inplace(x, encoder_pos);
@@ -1163,7 +1163,7 @@ Config Config::load(const std::filesystem::path& model_dir) {
                                 : fallback;
     };
     config.n_mels = get_int("num_mel_bins", 80);
-    config.n_auraltx = get_int("max_source_positions", 1500);
+    config.n_audio_ctx = get_int("max_source_positions", 1500);
     config.n_audio_state = get_int("d_model", 512);
     config.n_audio_head = get_int("encoder_attention_heads", 8);
     config.n_audio_layer = get_int("encoder_layers", 6);
@@ -1295,7 +1295,7 @@ TranscribeResult Model::transcribe(const std::vector<float>& samples,
             std::chrono::duration<double, std::milli>(t2 - t1).count();
         result.timings.decode_ms +=
             std::chrono::duration<double, std::milli>(t3 - t2).count();
-        result.timings.auralhunks += 1;
+        result.timings.audio_chunks += 1;
         result.timings.tokens += static_cast<int64_t>(decoded.tokens.size());
 
         if (!decoded.text.empty()) {

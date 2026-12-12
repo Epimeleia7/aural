@@ -112,7 +112,7 @@ void print_timings(const Timings& timings) {
                  "%lld\n",
                  static_cast<double>(timings.audio_samples) / kSampleRate,
                  static_cast<long long>(timings.audio_samples),
-                 static_cast<long long>(timings.auralhunks),
+                 static_cast<long long>(timings.audio_chunks),
                  static_cast<long long>(timings.tokens));
     std::fprintf(stderr,
                  "whisper: mel %.1f ms, encode %.1f ms, decode %.1f ms, "
@@ -196,7 +196,7 @@ int command_info(const Arguments& args) {
     std::cout << "model: " << model_dir << "\n"
               << "d_model: " << config.n_audio_state << "\n"
               << "encoder: " << config.n_audio_layer << " layers, "
-              << config.n_audio_head << " heads, " << config.n_auraltx
+              << config.n_audio_head << " heads, " << config.n_audio_ctx
               << " positions\n"
               << "decoder: " << config.n_text_layer << " layers, "
               << config.n_text_head << " heads, " << config.n_text_ctx
