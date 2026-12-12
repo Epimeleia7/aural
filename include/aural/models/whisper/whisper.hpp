@@ -13,7 +13,7 @@ namespace aural::whisper {
 
 struct Config {
     int n_mels = 80;
-    int n_auraltx = 1500;
+    int n_audio_ctx = 1500;
     int n_audio_state = 512;
     int n_audio_head = 8;
     int n_audio_layer = 6;
@@ -50,7 +50,7 @@ struct Timings {
     double encode_ms = 0.0;
     double decode_ms = 0.0;
     int64_t audio_samples = 0;
-    int64_t auralhunks = 0;
+    int64_t audio_chunks = 0;
     int64_t tokens = 0;
 };
 

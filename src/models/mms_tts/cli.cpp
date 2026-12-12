@@ -1,4 +1,4 @@
-#include "aural/models/tts/tts.hpp"
+#include "aural/models/mms_tts/mms_tts.hpp"
 
 #include "aural/common/audio.hpp"
 #include "aural/common/json.hpp"
@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 
-namespace aural::tts {
+namespace aural::mms_tts {
 
 namespace {
 
@@ -314,4 +314,4 @@ int cli_main(int argc, char** argv) {
     }
 }
 
-}  // namespace aural::tts
+}  // namespace aural::mms_tts

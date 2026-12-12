@@ -1,4 +1,4 @@
-#include "aural/models/tts/tts.hpp"
+#include "aural/models/mms_tts/mms_tts.hpp"
 
 #include "aural/common/audio.hpp"
 #include "aural/common/json.hpp"
@@ -19,7 +19,7 @@
 #include <utility>
 #include <vector>
 
-namespace aural::tts {
+namespace aural::mms_tts {
 
 namespace {
 
@@ -1737,4 +1737,4 @@ Result Model::synthesize(const std::string& text,
     return result;
 }
 
-}  // namespace aural::tts
+}  // namespace aural::mms_tts

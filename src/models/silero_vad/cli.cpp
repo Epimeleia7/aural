@@ -1,4 +1,4 @@
-#include "aural/models/vad/vad.hpp"
+#include "aural/models/silero_vad/silero_vad.hpp"
 
 #include "aural/common/audio.hpp"
 
@@ -10,7 +10,7 @@
 #include <string>
 #include <vector>
 
-namespace aural::vad {
+namespace aural::silero_vad {
 
 namespace {
 
@@ -340,4 +340,4 @@ int cli_main(int argc, char** argv) {
     }
 }
 
-}  // namespace aural::vad
+}  // namespace aural::silero_vad

@@ -1,5 +1,5 @@
-#include "aural/models/tts/tts.hpp"
-#include "aural/models/vad/vad.hpp"
+#include "aural/models/mms_tts/mms_tts.hpp"
+#include "aural/models/silero_vad/silero_vad.hpp"
 #include "aural/models/whisper/whisper.hpp"
 
 #include <iostream>
@@ -12,10 +12,10 @@ int main(int argc, char** argv) {
         return aural::whisper::cli_main(argc - 1, argv + 1);
     }
     if (argc >= 2 && std::string(argv[1]) == "vad") {
-        return aural::vad::cli_main(argc - 1, argv + 1);
+        return aural::silero_vad::cli_main(argc - 1, argv + 1);
     }
     if (argc >= 2 && std::string(argv[1]) == "tts") {
-        return aural::tts::cli_main(argc - 1, argv + 1);
+        return aural::mms_tts::cli_main(argc - 1, argv + 1);
     }
 
     std::cout << "aural: no model installed\n"
