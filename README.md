@@ -281,18 +281,18 @@ aural/
 │   ├── common/                 # Tensor, quantization, weights, I/O, JSON, thread pool
 │   ├── models/whisper/         # Whisper public headers
 │   ├── models/vad/             # Silero VAD public headers
-│   └── models/tts/             # MMS-TTS public headers
+│   └── models/mms_tts/         # MMS-TTS public headers
 ├── src/
 │   ├── main.cpp                # Command dispatcher
 │   ├── common/                 # Shared implementations and SIMD kernels
 │   ├── models/whisper/         # Whisper implementation
 │   ├── models/vad/             # Silero VAD implementation
-│   └── models/tts/             # MMS-TTS implementation
+│   └── models/mms_tts/         # MMS-TTS implementation
 ├── tests/
 │   ├── common_tests.cpp
 │   ├── whisper_tests.cpp
 │   ├── vad_tests.cpp
-│   └── tts_tests.cpp
+│   └── mms_tts_tests.cpp
 ├── tools/
 │   ├── export_mms_tts.py
 │   ├── export_silero_vad.py

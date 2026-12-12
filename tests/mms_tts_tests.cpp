@@ -1,4 +1,4 @@
-#include "aural/models/tts/tts.hpp"
+#include "aural/models/mms_tts/mms_tts.hpp"
 
 #include "aural/common/audio.hpp"
 
@@ -10,7 +10,7 @@
 namespace {
 
 using namespace aural;
-using namespace aural::tts;
+using namespace aural::mms_tts;
 
 int g_failures = 0;
 

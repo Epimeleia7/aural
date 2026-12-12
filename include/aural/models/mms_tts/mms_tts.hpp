@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-namespace aural::tts {
+namespace aural::mms_tts {
 
 struct Config {
     int sample_rate = 16000;
@@ -86,4 +86,4 @@ private:
 
 int cli_main(int argc, char** argv);
 
-}  // namespace aural::tts
+}  // namespace aural::mms_tts
