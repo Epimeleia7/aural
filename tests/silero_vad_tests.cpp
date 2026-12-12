@@ -1,4 +1,4 @@
-#include "aural/models/vad/vad.hpp"
+#include "aural/models/silero_vad/silero_vad.hpp"
 
 #include "aural/common/audio.hpp"
 
@@ -13,7 +13,7 @@
 namespace {
 
 using namespace aural;
-using namespace aural::vad;
+using namespace aural::silero_vad;
 
 int g_failures = 0;
 

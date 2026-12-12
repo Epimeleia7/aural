@@ -1,4 +1,4 @@
-#include "aural/models/vad/vad.hpp"
+#include "aural/models/silero_vad/silero_vad.hpp"
 
 #include "aural/common/audio.hpp"
 
@@ -15,7 +15,7 @@
 #include <utility>
 #include <vector>
 
-namespace aural::vad {
+namespace aural::silero_vad {
 
 namespace {
 
@@ -556,4 +556,4 @@ std::vector<Segment> speech_timestamps(const std::vector<float>& probs,
     return speeches;
 }
 
-}  // namespace aural::vad
+}  // namespace aural::silero_vad

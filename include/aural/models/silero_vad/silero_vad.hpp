@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-namespace aural::vad {
+namespace aural::silero_vad {
 
 // Silero VAD v5 at 16 kHz. The architecture is fixed by the checkpoint; the
 // shapes below are validated while loading the weights.
@@ -110,4 +110,4 @@ std::vector<Segment> speech_timestamps(const std::vector<float>& probs,
 
 int cli_main(int argc, char** argv);
 
-}  // namespace aural::vad
+}  // namespace aural::silero_vad
